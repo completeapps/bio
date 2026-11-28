@@ -16,14 +16,12 @@
   #enter.hide { opacity:0; pointer-events:none; }
 
   .wrap { height:100vh; display:flex; align-items:center; justify-content:center; perspective:900px; }
-  .card { width:680px; padding:36px; text-align:center; border-radius:20px;
+  .card { padding:36px; text-align:center; border-radius:20px;
     background:rgba(10,10,16,.55); backdrop-filter:blur(10px);
-    border:1px solid rgba(255,255,255,.1); box-shadow:0 0 50px rgba(124,92,255,.25);
+    border:1px solid rgba(255,255,255,.1);
     transition:transform .1s; transform-style:preserve-3d; }
-  .avatar { width:110px; height:110px; border-radius:50%; object-fit:cover;
-    border:2px solid #888; }
-  .name { margin-top:14px; font-size:1.9rem; font-weight:700;
-    text-shadow:0 0 12px #7c5cff; }
+  .avatar { width:110px; height:110px; border-radius:50%; object-fit:cover; border:2px solid #888; }
+  .name { margin-top:14px; font-size:1.9rem; font-weight:700; }
   .badges { margin-top:8px; font-size:1.2rem; display:flex; justify-content:center; gap:10px; }
   .badge { position:relative; cursor:default; }
   .badge::after { content:attr(data-name); position:absolute; bottom:130%; left:50%;
@@ -43,61 +41,114 @@
     color:#fff; cursor:pointer; }
   .player input { flex:1; accent-color:#7c5cff; }
   .views { margin-top:18px; font-size:.8rem; color:#888; }
-  .xmas { margin-top:18px; }
-  .xmas .tree { font-size:3rem; }
-  .xmas .msg { margin-top:4px; font-size:1rem; letter-spacing:2px; color:#ddd; }
 </style>
 </head>
 <body>
 <video id="bg" autoplay muted loop playsinline><source src="bg.mp4" type="video/mp4"></video>
 <div class="shade"></div>
 <div id="enter">CLICK TO ENTER</div>
-<audio id="song" src="song.mp3" loop></audio>
+<audio id="song" loop></audio>
 
 <div class="wrap">
   <div class="card" id="card">
-    <img class="avatar" src="avatar.png" alt="">
-    <div class="name">Complete</div>
-    <div class="badges"><span class="badge" data-name="Founder">👑</span></div>
+    <img class="avatar" id="avatar" alt="">
+    <div class="name" id="name"></div>
+    <div class="badges" id="badges"></div>
     <div id="bio"></div>
-    <div class="socials">
-      <a href="https://discord.com" target="_blank">DC</a>
-      <a href="https://youtube.com" target="_blank">YT</a>
-      <a href="https://github.com" target="_blank">GH</a>
-      <a href="https://twitch.tv" target="_blank">TW</a>
-    </div>
-    <div class="player">
+    <div class="socials" id="socials"></div>
+    <div class="player" id="player">
       <button id="play">▶</button>
-      <span>Song name</span>
+      <span id="songName"></span>
       <input id="vol" type="range" min="0" max="1" step="0.05" value="0.5">
     </div>
-    <div class="views">👁 <span id="v">0</span> views</div>
-    <div class="xmas">
-      <div class="tree">🎄</div>
-      <div class="msg">Merry Christmas</div>
-    </div>
+    <div class="views" id="views">👁 <span id="v">0</span> views</div>
   </div>
 </div>
 
 <script>
-  const song = document.getElementById('song'), play = document.getElementById('play');
-  song.volume = 0.5;
-  document.getElementById('enter').onclick = e => {
-    e.currentTarget.classList.add('hide'); song.play(); play.textContent = '❚❚'; type();
-  };
-  play.onclick = () => { song.paused ? (song.play(), play.textContent='❚❚') : (song.pause(), play.textContent='▶'); };
-  document.getElementById('vol').oninput = e => song.volume = e.target.value;
+// ================= SETTINGS: edit here =================
+const CONFIG = {
+  name: "Complete",
+  bio: "your bio goes here.",
+  avatar: "avatar.png",
+  cardWidth: 680,
 
-  const text = "your bio goes here."; let i = 0;
-  function type() { if (i <= text.length) { bio.textContent = text.slice(0, i++); setTimeout(type, 70); } }
+  badges: [
+    { icon: "👑", name: "Founder",         enabled: true },
+    { icon: "🎄", name: "Merry Christmas", enabled: true },
+    { icon: "🔥", name: "On Fire",         enabled: false },
+    { icon: "⭐", name: "Star",            enabled: false }
+  ],
 
-  const card = document.getElementById('card');
-  document.onmousemove = e => {
-    const x = (e.clientX / innerWidth - .5) * 14, y = (e.clientY / innerHeight - .5) * -14;
-    card.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
-  };
+  socials: [
+    { label: "DC", url: "https://discord.com", enabled: true },
+    { label: "YT", url: "https://youtube.com", enabled: true },
+    { label: "GH", url: "https://github.com",  enabled: true },
+    { label: "TW", url: "https://twitch.tv",   enabled: true }
+  ],
 
-  let n = +localStorage.views || 0; localStorage.views = ++n; v.textContent = n;
+  music:       { enabled: true, file: "song.mp3", title: "Song name", volume: 0.5 },
+  typewriter:  true,
+  tiltEffect:  true,
+  viewCounter: true,
+  cardGlow:    true,
+  nameGlow:    true,
+  accent:      "#7c5cff"
+};
+// =======================================================
+
+const $ = id => document.getElementById(id);
+const card = $('card');
+
+document.documentElement.style.setProperty('--accent', CONFIG.accent);
+$('avatar').src = CONFIG.avatar;
+$('name').textContent = CONFIG.name;
+card.style.width = CONFIG.cardWidth + 'px';
+if (CONFIG.cardGlow) card.style.boxShadow = `0 0 50px ${CONFIG.accent}40`;
+if (CONFIG.nameGlow) $('name').style.textShadow = `0 0 12px ${CONFIG.accent}`;
+
+CONFIG.badges.filter(b => b.enabled).forEach(b => {
+  const s = document.createElement('span');
+  s.className = 'badge'; s.dataset.name = b.name; s.textContent = b.icon;
+  $('badges').appendChild(s);
+});
+
+CONFIG.socials.filter(s => s.enabled).forEach(s => {
+  const a = document.createElement('a');
+  a.href = s.url; a.target = '_blank'; a.textContent = s.label;
+  $('socials').appendChild(a);
+});
+
+const song = $('song'), play = $('play');
+if (!CONFIG.music.enabled) $('player').style.display = 'none';
+else {
+  song.src = CONFIG.music.file; song.volume = CONFIG.music.volume;
+  $('songName').textContent = CONFIG.music.title; $('vol').value = CONFIG.music.volume;
+}
+if (!CONFIG.viewCounter) $('views').style.display = 'none';
+
+let i = 0;
+function type() {
+  if (!CONFIG.typewriter) { $('bio').textContent = CONFIG.bio; return; }
+  if (i <= CONFIG.bio.length) { $('bio').textContent = CONFIG.bio.slice(0, i++); setTimeout(type, 70); }
+}
+
+$('enter').onclick = e => {
+  e.currentTarget.classList.add('hide');
+  if (CONFIG.music.enabled) { song.play(); play.textContent = '❚❚'; }
+  type();
+};
+play.onclick = () => { song.paused ? (song.play(), play.textContent='❚❚') : (song.pause(), play.textContent='▶'); };
+$('vol').oninput = e => song.volume = e.target.value;
+
+if (CONFIG.tiltEffect) document.onmousemove = e => {
+  const x = (e.clientX / innerWidth - .5) * 14, y = (e.clientY / innerHeight - .5) * -14;
+  card.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+};
+
+if (CONFIG.viewCounter) {
+  let n = +localStorage.views || 0; localStorage.views = ++n; $('v').textContent = n;
+}
 </script>
 </body>
 </html>

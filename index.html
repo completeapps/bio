@@ -2,44 +2,90 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>My Page</title>
+<title>YourName</title>
 <style>
-  * { margin: 0; box-sizing: border-box; }
-  body {
-    min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    font-family: system-ui, sans-serif; color: #fff;
-    background: #0d0d14 url("bg.jpg") center/cover fixed;
-  }
-  .card {
-    width: 520px; padding: 40px; text-align: center;
-    background: rgba(20,20,30,.7); backdrop-filter: blur(12px);
-    border: 1px solid rgba(255,255,255,.12); border-radius: 18px;
-    box-shadow: 0 0 40px rgba(120,80,255,.3);
-  }
-  .avatar { width: 120px; height: 120px; border-radius: 50%; object-fit: cover;
-    border: 3px solid #7c5cff; }
-  h1 { margin-top: 16px; font-size: 2rem; }
-  p { margin: 8px 0 24px; color: #bbb; }
-  .links a {
-    display: block; margin: 10px 0; padding: 14px; color: #fff; text-decoration: none;
-    background: rgba(255,255,255,.08); border-radius: 10px; transition: .2s;
-  }
-  .links a:hover { background: #7c5cff; transform: scale(1.04); }
-  iframe { margin-top: 20px; border: 0; border-radius: 12px; }
+  * { margin:0; box-sizing:border-box; }
+  body { height:100vh; overflow:hidden; background:#000; color:#fff;
+    font-family:'Segoe UI',system-ui,sans-serif; cursor:crosshair; }
+  #bg { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }
+  .shade { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:-1; }
+
+  #enter { position:fixed; inset:0; z-index:10; background:#000; display:flex;
+    align-items:center; justify-content:center; font-size:1.4rem; letter-spacing:4px;
+    cursor:pointer; transition:opacity .8s; animation:pulse 2s infinite; }
+  #enter.hide { opacity:0; pointer-events:none; }
+  @keyframes pulse { 50% { opacity:.4; } }
+
+  .wrap { height:100vh; display:flex; align-items:center; justify-content:center; perspective:900px; }
+  .card { width:440px; padding:36px; text-align:center; border-radius:20px;
+    background:rgba(10,10,16,.55); backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.1); box-shadow:0 0 50px rgba(124,92,255,.25);
+    transition:transform .1s; transform-style:preserve-3d; }
+  .avatar { width:110px; height:110px; border-radius:50%; object-fit:cover;
+    border:2px solid #7c5cff; box-shadow:0 0 25px #7c5cff; }
+  .name { margin-top:14px; font-size:1.9rem; font-weight:700;
+    text-shadow:0 0 12px #7c5cff; }
+  .badges { margin-top:8px; font-size:1.2rem; letter-spacing:6px; }
+  #bio { min-height:24px; margin:12px 0 22px; color:#ccc; }
+  .socials { display:flex; justify-content:center; gap:14px; margin-bottom:22px; }
+  .socials a { width:46px; height:46px; display:flex; align-items:center; justify-content:center;
+    border-radius:12px; background:rgba(255,255,255,.07); color:#fff; text-decoration:none;
+    font-size:.8rem; font-weight:600; transition:.2s; }
+  .socials a:hover { background:#7c5cff; box-shadow:0 0 18px #7c5cff; transform:translateY(-4px); }
+  .player { display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:12px;
+    background:rgba(255,255,255,.07); text-align:left; }
+  .player button { width:36px; height:36px; border:0; border-radius:50%; background:#7c5cff;
+    color:#fff; cursor:pointer; }
+  .player input { flex:1; accent-color:#7c5cff; }
+  .views { margin-top:18px; font-size:.8rem; color:#888; }
 </style>
 </head>
 <body>
-  <div class="card">
+<video id="bg" autoplay muted loop playsinline><source src="bg.mp4" type="video/mp4"></video>
+<div class="shade"></div>
+<div id="enter">CLICK TO ENTER</div>
+<audio id="song" src="song.mp3" loop></audio>
+
+<div class="wrap">
+  <div class="card" id="card">
     <img class="avatar" src="avatar.png" alt="">
-    <h1>YourName</h1>
-    <p>Short bio here.</p>
-    <div class="links">
-      <a href="https://github.com/yourusername">GitHub</a>
-      <a href="https://youtube.com/@you">YouTube</a>
-      <a href="https://discord.com">Discord</a>
+    <div class="name">YourName</div>
+    <div class="badges">👑 🔥 ⭐</div>
+    <div id="bio"></div>
+    <div class="socials">
+      <a href="https://discord.com" target="_blank">DC</a>
+      <a href="https://youtube.com" target="_blank">YT</a>
+      <a href="https://github.com" target="_blank">GH</a>
+      <a href="https://twitch.tv" target="_blank">TW</a>
     </div>
-    <iframe width="100%" height="152"
-      src="https://open.spotify.com/embed/track/2HRqTpkrJO5ggZyyK6NPWz"></iframe>
+    <div class="player">
+      <button id="play">▶</button>
+      <span>Song name</span>
+      <input id="vol" type="range" min="0" max="1" step="0.05" value="0.5">
+    </div>
+    <div class="views">👁 <span id="v">0</span> views</div>
   </div>
+</div>
+
+<script>
+  const song = document.getElementById('song'), play = document.getElementById('play');
+  song.volume = 0.5;
+  document.getElementById('enter').onclick = e => {
+    e.currentTarget.classList.add('hide'); song.play(); play.textContent = '❚❚'; type();
+  };
+  play.onclick = () => { song.paused ? (song.play(), play.textContent='❚❚') : (song.pause(), play.textContent='▶'); };
+  document.getElementById('vol').oninput = e => song.volume = e.target.value;
+
+  const text = "your bio goes here."; let i = 0;
+  function type() { if (i <= text.length) { bio.textContent = text.slice(0, i++); setTimeout(type, 70); } }
+
+  const card = document.getElementById('card');
+  document.onmousemove = e => {
+    const x = (e.clientX / innerWidth - .5) * 14, y = (e.clientY / innerHeight - .5) * -14;
+    card.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+  };
+
+  let n = +localStorage.views || 0; localStorage.views = ++n; v.textContent = n;
+</script>
 </body>
 </html>

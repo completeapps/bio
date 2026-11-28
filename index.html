@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Page</title>
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font-family: system-ui, sans-serif; color: #fff;
+    background: #0d0d14 url("bg.jpg") center/cover fixed;
+  }
+  .card {
+    width: 520px; padding: 40px; text-align: center;
+    background: rgba(20,20,30,.7); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,.12); border-radius: 18px;
+    box-shadow: 0 0 40px rgba(120,80,255,.3);
+  }
+  .avatar { width: 120px; height: 120px; border-radius: 50%; object-fit: cover;
+    border: 3px solid #7c5cff; }
+  h1 { margin-top: 16px; font-size: 2rem; }
+  p { margin: 8px 0 24px; color: #bbb; }
+  .links a {
+    display: block; margin: 10px 0; padding: 14px; color: #fff; text-decoration: none;
+    background: rgba(255,255,255,.08); border-radius: 10px; transition: .2s;
+  }
+  .links a:hover { background: #7c5cff; transform: scale(1.04); }
+  iframe { margin-top: 20px; border: 0; border-radius: 12px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img class="avatar" src="avatar.png" alt="">
+    <h1>YourName</h1>
+    <p>Short bio here.</p>
+    <div class="links">
+      <a href="https://github.com/yourusername">GitHub</a>
+      <a href="https://youtube.com/@you">YouTube</a>
+      <a href="https://discord.com">Discord</a>
+    </div>
+    <iframe width="100%" height="152"
+      src="https://open.spotify.com/embed/track/TRACK_ID"></iframe>
+  </div>
+</body>
+</html>

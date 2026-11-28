@@ -1,58 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Complete</title>
+<style>
+  * { margin:0; box-sizing:border-box; }
+  body { height:100vh; overflow:hidden; background:#000; color:#fff;
+    font-family:'Segoe UI',system-ui,sans-serif; cursor:crosshair; }
+  #bg { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }
+  .shade { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:-1; }
+
+  #enter { position:fixed; inset:0; z-index:10; background:#000; display:flex;
+    align-items:center; justify-content:center; font-size:1.4rem; letter-spacing:4px;
+    cursor:pointer; transition:opacity .8s; }
+  #enter.hide { opacity:0; pointer-events:none; }
+
+  .wrap { height:100vh; display:flex; align-items:center; justify-content:center; perspective:900px; }
+  .card { padding:36px; text-align:center; border-radius:20px;
+    background:rgba(10,10,16,.55); backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.1);
+    transition:transform .1s; transform-style:preserve-3d; }
+  .avatar { width:110px; height:110px; border-radius:50%; object-fit:cover; border:2px solid #888; }
+  .name { margin-top:14px; font-size:1.9rem; font-weight:700; }
+  .badges { margin-top:8px; font-size:1.2rem; display:flex; justify-content:center; gap:10px; }
+  .badge { position:relative; cursor:default; }
+  .badge::after { content:attr(data-name); position:absolute; bottom:130%; left:50%;
+    transform:translateX(-50%); padding:4px 10px; border-radius:6px; font-size:.75rem;
+    background:#000; border:1px solid #888; white-space:nowrap;
+    opacity:0; pointer-events:none; transition:opacity .15s; }
+  .badge:hover::after { opacity:1; }
+  #bio { min-height:24px; margin:12px 0 22px; color:#ccc; }
+  .socials { display:flex; justify-content:center; gap:14px; margin-bottom:22px; }
+  .socials a { width:46px; height:46px; display:flex; align-items:center; justify-content:center;
+    border-radius:12px; background:rgba(255,255,255,.07); color:#fff; text-decoration:none;
+    font-size:.8rem; font-weight:600; transition:.2s; }
+  .socials a:hover { background:var(--accent); box-shadow:0 0 18px var(--accent); transform:translateY(-4px); }
+  .player { display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:12px;
+    background:rgba(255,255,255,.07); text-align:left; }
+  .player button { width:36px; height:36px; border:0; border-radius:50%; background:var(--accent);
+    color:#fff; cursor:pointer; }
+  .player input { flex:1; accent-color:var(--accent); }
+  .views { margin-top:18px; font-size:.8rem; color:#888; }
+
+  #gear { position:fixed; right:18px; bottom:18px; z-index:20; width:44px; height:44px;
+    border-radius:50%; border:1px solid #888; background:#111; color:#fff; font-size:1.3rem;
+    cursor:pointer; display:none; }
+  #panel { position:fixed; right:18px; bottom:72px; z-index:20; width:290px; max-height:75vh;
+    overflow:auto; padding:16px; background:#111; border:1px solid #888; border-radius:12px;
+    font-size:.85rem; display:none; cursor:default; }
+  #panel h4 { margin:12px 0 6px; color:#aaa; font-weight:600; }
+  #panel label { display:flex; align-items:center; gap:8px; margin:5px 0; }
+  #panel input[type=text] { width:100%; padding:6px; background:#222; color:#fff;
+    border:1px solid #444; border-radius:6px; }
+  #panel input[type=range] { width:100%; }
+  #panel button { margin-top:10px; margin-right:6px; padding:6px 10px; background:#222;
+    color:#fff; border:1px solid #666; border-radius:6px; cursor:pointer; }
+</style>
+</head>
+<body>
+<video id="bg" autoplay muted loop playsinline><source src="bg.mp4" type="video/mp4"></video>
+<div class="shade"></div>
+<div id="enter">CLICK TO ENTER</div>
+<audio id="song" loop></audio>
+
+<div class="wrap">
+  <div class="card" id="card">
+    <img class="avatar" id="avatar" alt="">
+    <div class="name" id="name"></div>
+    <div class="badges" id="badges"></div>
+    <div id="bio"></div>
+    <div class="socials" id="socials"></div>
+    <div class="player" id="player">
+      <button id="play">▶</button>
+      <span id="songName"></span>
+      <input id="vol" type="range" min="0" max="1" step="0.05" value="0.5">
+    </div>
+    <div class="views" id="views">👁 <span id="v">0</span> views</div>
+  </div>
+</div>
+
+<button id="gear">⚙</button>
+<div id="panel"></div>
+
+<script>
+// ============ DEFAULTS (what visitors see): edit here ============
 const DEFAULTS = {
   "name": "Complete",
   "bio": "your bio goes here.",
   "avatar": "avatar.png",
   "cardWidth": 680,
   "badges": [
-    {
-      "icon": "👑",
-      "name": "Founder",
-      "enabled": true
-    },
-    {
-      "icon": "🎄",
-      "name": "Merry Christmas",
-      "enabled": true
-    },
-    {
-      "icon": "🔥",
-      "name": "On Fire",
-      "enabled": true
-    },
-    {
-      "icon": "⭐",
-      "name": "Star",
-      "enabled": false
-    }
+    { "icon": "👑", "name": "Founder", "enabled": true },
+    { "icon": "🎄", "name": "Merry Christmas", "enabled": true },
+    { "icon": "🔥", "name": "On Fire", "enabled": true },
+    { "icon": "⭐", "name": "Star", "enabled": false }
   ],
   "socials": [
-    {
-      "label": "DC",
-      "url": "https://discord.com",
-      "enabled": false
-    },
-    {
-      "label": "YT",
-      "url": "https://youtube.com",
-      "enabled": false
-    },
-    {
-      "label": "GH",
-      "url": "https://github.com",
-      "enabled": false
-    },
-    {
-      "label": "TW",
-      "url": "https://twitch.tv",
-      "enabled": false
-    }
+    { "label": "DC", "url": "https://discord.com", "enabled": false },
+    { "label": "YT", "url": "https://youtube.com", "enabled": false },
+    { "label": "GH", "url": "https://github.com", "enabled": false },
+    { "label": "TW", "url": "https://twitch.tv", "enabled": false }
   ],
-  "music": {
-    "enabled": true,
-    "file": "song.mp3",
-    "title": "Espresso",
-    "volume": 0.5
-  },
+  "music": { "enabled": true, "file": "song.mp3", "title": "Espresso", "volume": 0.5 },
   "typewriter": true,
   "tiltEffect": true,
   "viewCounter": true,
@@ -60,3 +109,136 @@ const DEFAULTS = {
   "nameGlow": false,
   "accent": "#7c5cff"
 };
+// =================================================================
+
+const $ = id => document.getElementById(id);
+const isEditor = location.hash === '#edit';
+let CONFIG = JSON.parse(JSON.stringify(DEFAULTS));
+if (isEditor) {
+  try { const s = JSON.parse(localStorage.getItem('cfg')); if (s) CONFIG = s; } catch(e){}
+}
+const save = () => { if (isEditor) localStorage.setItem('cfg', JSON.stringify(CONFIG)); };
+
+const card = $('card'), song = $('song'), play = $('play');
+let typed = false, typeTimer;
+
+function render() {
+  document.documentElement.style.setProperty('--accent', CONFIG.accent);
+  $('avatar').src = CONFIG.avatar;
+  $('name').textContent = CONFIG.name;
+  card.style.width = CONFIG.cardWidth + 'px';
+  card.style.boxShadow = CONFIG.cardGlow ? `0 0 50px ${CONFIG.accent}40` : 'none';
+  $('name').style.textShadow = CONFIG.nameGlow ? `0 0 12px ${CONFIG.accent}` : 'none';
+
+  $('badges').innerHTML = '';
+  CONFIG.badges.filter(b => b.enabled).forEach(b => {
+    const s = document.createElement('span');
+    s.className = 'badge'; s.dataset.name = b.name; s.textContent = b.icon;
+    $('badges').appendChild(s);
+  });
+
+  $('socials').innerHTML = '';
+  CONFIG.socials.filter(s => s.enabled).forEach(s => {
+    const a = document.createElement('a');
+    a.href = s.url; a.target = '_blank'; a.textContent = s.label;
+    $('socials').appendChild(a);
+  });
+
+  $('player').style.display = CONFIG.music.enabled ? 'flex' : 'none';
+  if (!song.src.endsWith(CONFIG.music.file)) song.src = CONFIG.music.file;
+  $('songName').textContent = CONFIG.music.title;
+  $('views').style.display = CONFIG.viewCounter ? 'block' : 'none';
+  if (typed) $('bio').textContent = CONFIG.bio;
+}
+
+function type() {
+  typed = true; clearTimeout(typeTimer);
+  if (!CONFIG.typewriter) { $('bio').textContent = CONFIG.bio; return; }
+  let i = 0;
+  (function step() {
+    $('bio').textContent = CONFIG.bio.slice(0, i++);
+    if (i <= CONFIG.bio.length) typeTimer = setTimeout(step, 70);
+  })();
+}
+
+song.volume = CONFIG.music.volume; $('vol').value = CONFIG.music.volume;
+$('enter').onclick = e => {
+  e.currentTarget.classList.add('hide');
+  if (CONFIG.music.enabled) { song.play(); play.textContent = '❚❚'; }
+  type();
+};
+play.onclick = () => { song.paused ? (song.play(), play.textContent='❚❚') : (song.pause(), play.textContent='▶'); };
+$('vol').oninput = e => song.volume = e.target.value;
+
+document.onmousemove = e => {
+  if (!CONFIG.tiltEffect) { card.style.transform = 'none'; return; }
+  const x = (e.clientX / innerWidth - .5) * 14, y = (e.clientY / innerHeight - .5) * -14;
+  card.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+};
+
+let n = +localStorage.views || 0; localStorage.views = ++n; $('v').textContent = n;
+
+// ---------- settings panel (only with #edit) ----------
+function buildPanel() {
+  const p = $('panel');
+  const chk = (label, get, set) => {
+    const l = document.createElement('label'), c = document.createElement('input');
+    c.type = 'checkbox'; c.checked = get();
+    c.onchange = () => { set(c.checked); save(); render(); };
+    l.append(c, label); return l;
+  };
+  const txt = (label, get, set) => {
+    const d = document.createElement('div'), i = document.createElement('input');
+    i.type = 'text'; i.value = get();
+    i.oninput = () => { set(i.value); save(); render(); };
+    d.append(label, i); d.style.margin = '6px 0'; return d;
+  };
+  const h = t => { const e = document.createElement('h4'); e.textContent = t; return e; };
+
+  p.innerHTML = '';
+  p.append(h('Profile'),
+    txt('Name', () => CONFIG.name, v => CONFIG.name = v),
+    txt('Bio', () => CONFIG.bio, v => CONFIG.bio = v),
+    txt('Song title', () => CONFIG.music.title, v => CONFIG.music.title = v));
+
+  const w = document.createElement('div');
+  w.innerHTML = `Card width: <span id="wv">${CONFIG.cardWidth}</span>px`;
+  const r = document.createElement('input');
+  r.type = 'range'; r.min = 400; r.max = 1000; r.value = CONFIG.cardWidth;
+  r.oninput = () => { CONFIG.cardWidth = +r.value; $('wv').textContent = r.value; save(); render(); };
+  w.append(r);
+  const col = document.createElement('input');
+  col.type = 'color'; col.value = CONFIG.accent;
+  col.oninput = () => { CONFIG.accent = col.value; save(); render(); };
+  const cl = document.createElement('label'); cl.append('Accent color', col);
+  p.append(w, cl);
+
+  p.append(h('Features'),
+    chk('Music player', () => CONFIG.music.enabled, v => CONFIG.music.enabled = v),
+    chk('Typewriter bio', () => CONFIG.typewriter, v => { CONFIG.typewriter = v; type(); }),
+    chk('Tilt effect', () => CONFIG.tiltEffect, v => CONFIG.tiltEffect = v),
+    chk('View counter', () => CONFIG.viewCounter, v => CONFIG.viewCounter = v),
+    chk('Card glow', () => CONFIG.cardGlow, v => CONFIG.cardGlow = v),
+    chk('Name glow', () => CONFIG.nameGlow, v => CONFIG.nameGlow = v));
+
+  p.append(h('Badges'));
+  CONFIG.badges.forEach(b => p.append(chk(`${b.icon} ${b.name}`, () => b.enabled, v => b.enabled = v)));
+  p.append(h('Socials'));
+  CONFIG.socials.forEach(s => p.append(chk(s.label, () => s.enabled, v => s.enabled = v)));
+
+  const copy = document.createElement('button'); copy.textContent = 'Copy config';
+  copy.onclick = () => { navigator.clipboard.writeText('const DEFAULTS = ' + JSON.stringify(CONFIG, null, 2) + ';'); copy.textContent = 'Copied!'; };
+  const reset = document.createElement('button'); reset.textContent = 'Reset';
+  reset.onclick = () => { localStorage.removeItem('cfg'); location.reload(); };
+  p.append(copy, reset);
+}
+
+if (isEditor) {
+  $('gear').style.display = 'block';
+  $('gear').onclick = () => { const p = $('panel'); p.style.display = p.style.display === 'block' ? 'none' : 'block'; };
+  buildPanel();
+}
+render();
+</script>
+</body>
+</html>

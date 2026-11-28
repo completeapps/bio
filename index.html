@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>YourName</title>
+<title>Complete</title>
 <style>
   * { margin:0; box-sizing:border-box; }
   body { height:100vh; overflow:hidden; background:#000; color:#fff;
@@ -12,12 +12,11 @@
 
   #enter { position:fixed; inset:0; z-index:10; background:#000; display:flex;
     align-items:center; justify-content:center; font-size:1.4rem; letter-spacing:4px;
-    cursor:pointer; transition:opacity .8s; animation:pulse 2s infinite; }
+    cursor:pointer; transition:opacity .8s; }
   #enter.hide { opacity:0; pointer-events:none; }
-  @keyframes pulse { 50% { opacity:.4; } }
 
   .wrap { height:100vh; display:flex; align-items:center; justify-content:center; perspective:900px; }
-  .card { width:440px; padding:36px; text-align:center; border-radius:20px;
+  .card { width:680px; padding:36px; text-align:center; border-radius:20px;
     background:rgba(10,10,16,.55); backdrop-filter:blur(10px);
     border:1px solid rgba(255,255,255,.1); box-shadow:0 0 50px rgba(124,92,255,.25);
     transition:transform .1s; transform-style:preserve-3d; }
@@ -25,7 +24,13 @@
     border:2px solid #7c5cff; box-shadow:0 0 25px #7c5cff; }
   .name { margin-top:14px; font-size:1.9rem; font-weight:700;
     text-shadow:0 0 12px #7c5cff; }
-  .badges { margin-top:8px; font-size:1.2rem; letter-spacing:6px; }
+  .badges { margin-top:8px; font-size:1.2rem; display:flex; justify-content:center; gap:10px; }
+  .badge { position:relative; cursor:default; }
+  .badge::after { content:attr(data-name); position:absolute; bottom:130%; left:50%;
+    transform:translateX(-50%); padding:4px 10px; border-radius:6px; font-size:.75rem;
+    background:#000; border:1px solid #7c5cff; white-space:nowrap;
+    opacity:0; pointer-events:none; transition:opacity .15s; }
+  .badge:hover::after { opacity:1; }
   #bio { min-height:24px; margin:12px 0 22px; color:#ccc; }
   .socials { display:flex; justify-content:center; gap:14px; margin-bottom:22px; }
   .socials a { width:46px; height:46px; display:flex; align-items:center; justify-content:center;
@@ -49,8 +54,8 @@
 <div class="wrap">
   <div class="card" id="card">
     <img class="avatar" src="avatar.png" alt="">
-    <div class="name">YourName</div>
-    <div class="badges">👑 🔥 ⭐</div>
+    <div class="name">Complete</div>
+    <div class="badges"><span class="badge" data-name="Founder">👑</span></div>
     <div id="bio"></div>
     <div class="socials">
       <a href="https://discord.com" target="_blank">DC</a>
